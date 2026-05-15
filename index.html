@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Самопроцессинг v7 - Трекер практики</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #3b82f6;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+  
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  
+  @media (min-width: 768px) {
+    .container { padding: 2rem; }
+  }
+  
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+  }
+  
+  @media (min-width: 768px) {
+    .card { padding: 1.5rem; }
+  }
+  
+  .input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    color: var(--text);
+    font-size: 0.9375rem;
+    transition: all 0.2s;
+  }
+  
+  .input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+  
+  .input::placeholder {
+    color: var(--text-muted);
+  }
+  
+  .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  }
+  
+  .btn:active {
+    transform: translateY(0);
+  }
+  
+  .btn-secondary {
+    background: var(--border);
+  }
+  
+  .btn-secondary:hover {
+    background: #475569;
+    box-shadow: 0 4px 12px rgba(71, 85, 105, 0.4);
+  }
+  
+  .btn-danger {
+    background: var(--danger);
+  }
+  
+  .btn-danger:hover {
+    background: #dc2626;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  }
+  
+  .btn-success {
+    background: var(--success);
+  }
+  
+  .btn-success:hover {
+    background: #16a34a;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+  }
+  
+  .progress-bar {
+    width: 100%;
+    height: 0.5rem;
+    background: var(--bg);
+    border-radius: 9999px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #60a5fa);
+    border-radius: 9999px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+  }
+  
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  
+  .tab {
+    padding: 0.625rem 1.25rem;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  
+  .tab:hover {
+    color: var(--text);
+  }
+  
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  
+  .stat-card {
+    background: linear-gradient(135deg, var(--card), #1a2332);
+    border: 1px solid var(--border);
+  }
+  
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+  }
+  
+  .modal.active {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .modal-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  .chart-bar {
+    transition: all 0.3s ease;
+  }
+  
+  .chart-bar:hover {
+    opacity: 0.8;
+  }
+  
+  .grid-auto-fit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  
+  @media (max-width: 640px) {
+    .grid-auto-fit {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.5;
+  }
+  
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--success);
+    padding: 1rem 1.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    z-index: 2000;
+    animation: slideInRight 0.3s ease;
+    max-width: 400px;
+  }
+  
+  @keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  
+  .toast.error { border-left-color: var(--danger); }
+  .toast.warning { border-left-color: var(--warning); }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+          Самопроцессинг v7
+        </h1>
+        <p class="text-slate-400">Трекер ежедневной практики развития</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-secondary" onclick="exportData()">
+          📥 Экспорт
+        </button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
+          📤 Импорт
+        </button>
+        <input type="file" id="importFile" accept=".csv" style="display:none" onchange="importData(event)">
+        <button class="btn" onclick="openSettings()">
+          ⚙️ Настройки
+        </button>
+      </div>
+    </div>
+    
+    <!-- Date Selector -->
+    <div class="card">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <label class="text-sm font-medium text-slate-300">Дата практики:</label>
+        <input type="date" id="currentDate" class="input max-w-xs" onchange="loadDate(this.value)">
+        <button class="btn btn-secondary text-sm" onclick="setToday()">
+          Сегодня
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="mb-6 border-b border-slate-700">
+    <div class="flex gap-1 overflow-x-auto">
+      <button class="tab active" onclick="switchTab('blocks', this)">Блоки практики</button>
+      <button class="tab" onclick="switchTab('stats', this)">Статистика</button>
+      <button class="tab" onclick="switchTab('history', this)">История</button>
+    </div>
+  </div>
+
+  <!-- Tab: Blocks -->
+  <div id="tab-blocks" class="tab-content">
+    <div id="blocksContainer" class="grid-auto-fit mb-8"></div>
+    
+    <!-- Daily Summary -->
+    <div class="card stat-card">
+      <h3 class="text-lg font-semibold mb-4">Итого за день</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div>
+          <div class="text-slate-400 text-sm mb-1">Время</div>
+          <div class="text-2xl font-bold text-blue-400" id="dailyTotalHours">0.0 ч</div>
+        </div>
+        <div>
+          <div class="text-slate-400 text-sm mb-1">Шаги</div>
+          <div class="text-2xl font-bold text-green-400" id="dailyTotalSteps">0</div>
+        </div>
+        <div>
+          <div class="text-slate-400 text-sm mb-1">Средняя оценка</div>
+          <div class="text-2xl font-bold text-yellow-400" id="dailyAvgScore">0.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Statistics -->
+  <div id="tab-stats" class="tab-content" style="display:none">
+    <!-- 8 Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">Сегодня всего</div>
+        <div class="text-3xl font-bold text-blue-400" id="statToday">0.0 ч</div>
+      </div>
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">За неделю</div>
+        <div class="text-3xl font-bold text-cyan-400" id="statWeek">0.0 ч</div>
+      </div>
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">За все время</div>
+        <div class="text-3xl font-bold text-green-400" id="statTotal">0.0 ч</div>
+      </div>
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">Дней практики</div>
+        <div class="text-3xl font-bold text-purple-400" id="statDays">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">Осталось дней</div>
+        <div class="text-3xl font-bold text-orange-400" id="statDaysLeft">0</div>
+      </div>
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">Нужно в день</div>
+        <div class="text-3xl font-bold text-pink-400" id="statNeededDaily">0.0 ч</div>
+      </div>
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">Прогноз в часах</div>
+        <div class="text-3xl font-bold text-yellow-400" id="statForecast">0.0 ч</div>
+      </div>
+      <div class="card stat-card">
+        <div class="text-slate-400 text-sm mb-2">Прогноз в %</div>
+        <div class="text-3xl font-bold text-emerald-400" id="statForecastPercent">0.0%</div>
+      </div>
+    </div>
+
+    <!-- Progress by Blocks -->
+    <div class="card mb-8">
+      <h3 class="text-lg font-semibold mb-4">Прогресс по блокам</h3>
+      <div id="blockProgress" class="space-y-4"></div>
+    </div>
+
+    <!-- 3 Month Progress -->
+    <div class="card">
+      <h3 class="text-lg font-semibold mb-4">Прогресс за 3 месяца</h3>
+      <div id="monthlyChart" class="mb-6"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="border-b border-slate-700">
+            <tr>
+              <th class="text-left py-3 px-4 text-slate-400 font-medium">Месяц</th>
+              <th class="text-right py-3 px-4 text-slate-400 font-medium">Часов</th>
+              <th class="text-right py-3 px-4 text-slate-400 font-medium">Изменение</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: History -->
+  <div id="tab-history" class="tab-content" style="display:none">
+    <div class="card">
+      <h3 class="text-lg font-semibold mb-4">История записей</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="border-b border-slate-700">
+            <tr>
+              <th class="text-left py-3 px-4 text-slate-400 font-medium">Дата</th>
+              <th class="text-right py-3 px-4 text-slate-400 font-medium">Часов</th>
+              <th class="text-right py-3 px-4 text-slate-400 font-medium">Шагов</th>
+              <th class="text-right py-3 px-4 text-slate-400 font-medium">Оценка</th>
+              <th class="text-center py-3 px-4 text-slate-400 font-medium">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="historyTable"></tbody>
+          <tfoot id="historyFooter" class="border-t-2 border-slate-600"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal">
+  <div class="modal-content">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold">Настройки</h2>
+      <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-200 text-2xl">×</button>
+    </div>
+    
+    <div class="space-y-6">
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-3">Цель: 1100 часов</label>
+        <div class="space-y-3" id="goalsContainer"></div>
+        <div class="mt-4 p-4 bg-slate-900 rounded-lg">
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Сумма целей:</span>
+            <span class="font-bold" id="goalsTotal">0 ч</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex gap-2 pt-4">
+        <button class="btn btn-success flex-1" onclick="saveSettings()">Сохранить</button>
+        <button class="btn btn-secondary" onclick="closeSettings()">Отмена</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'samoprocessing_v7_data';
+const BLOCKS = [
+  { id: 'steps', name: 'Шаги к себе', hasMinutes: true, hasSteps: true, hasScore: true, hasItems: false },
+  { id: 'nkp', name: 'НКП', hasMinutes: true, hasSteps: false, hasScore: true, hasItems: false },
+  { id: 'concept', name: 'Концепт', hasMinutes: true, hasSteps: false, hasScore: false, hasItems: false },
+  { id: 'analysis', name: 'Самоанализ', hasMinutes: true, hasSteps: false, hasScore: false, hasItems: false },
+  { id: 'unload', name: 'Разум', hasMinutes: true, hasSteps: false, hasScore: false, hasItems: false },
+  { id: 'nonjudge', name: 'Анализ-С', hasMinutes: true, hasSteps: false, hasScore: false, hasItems: false },
+  { id: 'additional', name: 'Дополнительные практики', hasMinutes: true, hasSteps: false, hasScore: false, hasItems: false }
+];
+
+const DEFAULT_GOALS = {
+  steps: 400,
+  nkp: 200,
+  concept: 150,
+  analysis: 100,
+  unload: 100,
+  nonjudge: 100,
+  additional: 50
+};
+
+const PLAN_START = '2026-05-11';
+const PLAN_END = '2030-10-07';
+
+let appData = {
+  goals: { ...DEFAULT_GOALS },
+  records: {},
+  currentDate: new Date().toISOString().split('T')[0]
+};
+
+function init() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+  loadData();
+  document.getElementById('currentDate').value = appData.currentDate;
+  renderBlocks();
+  const last = localStorage.getItem('last_selected_block');
+  if (last) { document.getElementById('universal_select').value = last; switchUniversal(last); }
+  loadDate(appData.currentDate);
+  updateAllStats();
+}
+
+function loadData() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try {
+      appData = JSON.parse(stored);
+      if (!appData.goals) appData.goals = { ...DEFAULT_GOALS };
+      if (!appData.records) appData.records = {};
+    } catch (e) {
+      console.error('Error loading data:', e);
+    }
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+function renderBlocks() {
+  const container = document.getElementById('blocksContainer');
+  const options = BLOCKS.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  const panels = BLOCKS.map((block, idx) => `
+    <div data-block="${block.id}" class="exercise-panel" style="display:${idx===0?'block':'none'}">
+      <div class="space-y-3">
+        ${block.hasMinutes ? `
+          <div>
+            <label class="block text-sm text-slate-400 mb-1">Минуты в день</label>
+            <input type="number" id="${block.id}_minutes" class="input" min="0" step="5" placeholder="0" 
+                   onchange="updateBlock('${block.id}')" oninput="updateBlock('${block.id}')">
+          </div>
+        ` : ''}
+        ${block.hasSteps ? `
+          <div>
+            <label class="block text-sm text-slate-400 mb-1">Шаги</label>
+            <input type="number" id="${block.id}_steps" class="input" min="0" step="1" placeholder="0"
+                   onchange="updateBlock('${block.id}')" oninput="updateBlock('${block.id}')">
+          </div>
+        ` : ''}
+        ${block.hasScore ? `
+          <div>
+            <label class="block text-sm text-slate-400 mb-1">Оценка (1-5)</label>
+            <input type="number" id="${block.id}_score" class="input" min="0" max="5" step="1" placeholder="0"
+                   onchange="updateBlock('${block.id}')" oninput="updateBlock('${block.id}')">
+          </div>
+        ` : ''}
+        <div class="progress-bar mt-4">
+          <div id="${block.id}_progress" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-slate-400 mt-1">
+          <span>Цель: ${appData.goals[block.id]} ч</span>
+          <span id="${block.id}_progress_text">0.0 ч / ${appData.goals[block.id]} ч</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  
+  container.innerHTML = `
+    <div class="card max-w-2xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <h3 class="text-lg font-semibold">Выберите практику</h3>
+        <select id="universal_select" class="input max-w-[260px]" onchange="switchUniversal(this.value)">
+          ${options}
+        </select>
+      </div>
+      <div id="universal_panels">
+        ${panels}
+      </div>
+    </div>
+  `;
+}
+
+function switchUniversal(blockId) {
+  BLOCKS.forEach(b => {
+    const panel = document.querySelector(`[data-block="${b.id}"]`);
+    if (panel) panel.style.display = b.id===blockId ? 'block' : 'none';
+  });
+  localStorage.setItem('last_selected_block', blockId);
+  updateBlockProgress(blockId);
+}
+
+
+function updateBlock(blockId) {
+  if (!appData.records[appData.currentDate]) {
+    appData.records[appData.currentDate] = {};
+  }
+  if (!appData.records[appData.currentDate][blockId]) {
+    appData.records[appData.currentDate][blockId] = {};
+  }
+  
+  const block = BLOCKS.find(b => b.id === blockId);
+  const data = appData.records[appData.currentDate][blockId];
+  
+  if (block.hasMinutes) {
+    data.minutes = parseFloat(document.getElementById(`${blockId}_minutes`).value) || 0;
+  }
+  if (block.hasSteps) {
+    data.steps = parseInt(document.getElementById(`${blockId}_steps`).value) || 0;
+  }
+  if (block.hasScore) {
+    data.score = parseFloat(document.getElementById(`${blockId}_score`).value) || 0;
+  }
+  if (block.hasItems) {
+    data.items = parseInt(document.getElementById(`${blockId}_items`).value) || 0;
+  }
+  
+  saveData();
+  updateDailySummary();
+  updateAllStats();
+  updateBlockProgress(blockId);
+}
+
+function updateBlockProgress(blockId) {
+  const totalMinutes = Object.values(appData.records).reduce((sum, record) => {
+    return sum + (record[blockId]?.minutes || 0);
+  }, 0);
+  const totalHours = totalMinutes / 60;
+  const goal = appData.goals[blockId];
+  const percent = Math.min((totalHours / goal) * 100, 100);
+  
+  const progressEl = document.getElementById(`${blockId}_progress`);
+  const textEl = document.getElementById(`${blockId}_progress_text`);
+  
+  if (progressEl) progressEl.style.width = percent + '%';
+  if (textEl) textEl.textContent = `${totalHours.toFixed(1)} ч / ${goal} ч`;
+}
+
+function loadDate(date) {
+  appData.currentDate = date;
+  saveData();
+  
+  BLOCKS.forEach(block => {
+    const data = appData.records[date]?.[block.id] || {};
+    if (block.hasMinutes) {
+      document.getElementById(`${block.id}_minutes`).value = data.minutes || '';
+    }
+    if (block.hasSteps) {
+      document.getElementById(`${block.id}_steps`).value = data.steps || '';
+    }
+    if (block.hasScore) {
+      document.getElementById(`${block.id}_score`).value = data.score || '';
+    }
+    if (block.hasItems) {
+      document.getElementById(`${block.id}_items`).value = data.items || '';
+    }
+    updateBlockProgress(block.id);
+  });
+  
+  updateDailySummary();
+}
+
+function setToday() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('currentDate').value = today;
+  loadDate(today);
+}
+
+function updateDailySummary() {
+  const record = appData.records[appData.currentDate] || {};
+  let totalMinutes = 0, totalSteps = 0, scoreSum = 0, scoreCount = 0;
+  
+  BLOCKS.forEach(block => {
+    const data = record[block.id] || {};
+    totalMinutes += data.minutes || 0;
+    totalSteps += data.steps || 0;
+    if (data.score > 0) {
+      scoreSum += data.score;
+      scoreCount++;
+    }
+  });
+  
+  document.getElementById('dailyTotalHours').textContent = (totalMinutes / 60).toFixed(1) + ' ч';
+  document.getElementById('dailyTotalSteps').textContent = totalSteps;
+  document.getElementById('dailyAvgScore').textContent = scoreCount > 0 ? (scoreSum / scoreCount).toFixed(1) : '0.0';
+}
+
+function updateAllStats() {
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  
+  let totalMinutes = 0, weekMinutes = 0, todayMinutes = 0;
+  const dates = Object.keys(appData.records).sort();
+  let practiceDays = 0;
+  
+  dates.forEach(date => {
+    const record = appData.records[date];
+    let dayMinutes = 0;
+    BLOCKS.forEach(block => {
+      dayMinutes += record[block.id]?.minutes || 0;
+    });
+    
+    if (dayMinutes > 0) practiceDays++;
+    totalMinutes += dayMinutes;
+    
+    if (date === appData.currentDate) {
+      todayMinutes = dayMinutes;
+    }
+    
+    if (new Date(date) >= weekAgo) {
+      weekMinutes += dayMinutes;
+    }
+  });
+  
+  const totalHours = totalMinutes / 60;
+  const weekHours = weekMinutes / 60;
+  const todayHours = todayMinutes / 60;
+  
+  document.getElementById('statToday').textContent = todayHours.toFixed(1) + ' ч';
+  document.getElementById('statWeek').textContent = weekHours.toFixed(1) + ' ч';
+  document.getElementById('statTotal').textContent = totalHours.toFixed(1) + ' ч';
+  document.getElementById('statDays').textContent = practiceDays;
+  
+  const totalGoal = Object.values(appData.goals).reduce((a, b) => a + b, 0);
+  const endDate = new Date(PLAN_END);
+  const startDate = new Date(PLAN_START);
+  const today = new Date();
+  const effectiveToday = today < startDate ? startDate : today;
+  const msPerDay = 1000 * 60 * 60 * 24;
+  // --- НОВАЯ ЛОГИКА ПРОГНОЗА (как в калькуляторе) ---
+  const PLAN_TOTAL_DAYS = 1611; // до 07.10.2030
+  const passedDays = Math.max(1, Math.floor((effectiveToday - startDate) / msPerDay)); // календарных дней от старта
+  const daysLeft = Math.max(0, PLAN_TOTAL_DAYS - passedDays);
+  const remainingHours = Math.max(0, totalGoal - totalHours);
+  const neededDaily = daysLeft > 0 ? remainingHours / daysLeft : 0;
+  const avgDailyAllTime = totalHours / passedDays; // по календарю, не по practiceDays
+  const daysToForecast = daysLeft;
+  const forecastHours = totalHours + (avgDailyAllTime * daysToForecast);
+  const forecastPercent = totalGoal > 0 ? (forecastHours / totalGoal) * 100 : 0;
+  
+  document.getElementById('statDaysLeft').textContent = Math.max(0, daysLeft);
+  document.getElementById('statNeededDaily').textContent = Math.max(0, neededDaily).toFixed(1) + ' ч';
+  document.getElementById('statForecast').textContent = forecastHours.toFixed(1) + ' ч';
+  document.getElementById('statForecastPercent').textContent = forecastPercent.toFixed(1) + '%';
+  
+  updateBlockProgressStats();
+  updateMonthlyProgress();
+  updateHistory();
+}
+
+function updateBlockProgressStats() {
+  const container = document.getElementById('blockProgress');
+  container.innerHTML = BLOCKS.map(block => {
+    const totalMinutes = Object.values(appData.records).reduce((sum, record) => {
+      return sum + (record[block.id]?.minutes || 0);
+    }, 0);
+    const totalHours = totalMinutes / 60;
+    const goal = appData.goals[block.id];
+    const percent = Math.min((totalHours / goal) * 100, 100);
+    
+    return `
+      <div>
+        <div class="flex justify-between text-sm mb-2">
+          <span class="text-slate-300">${block.name}</span>
+          <span class="text-slate-400">${totalHours.toFixed(1)} ч / ${goal} ч (${percent.toFixed(1)}%)</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${percent}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateMonthlyProgress() {
+  const months = {};
+  const now = new Date();
+  
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    months[key] = { label: d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }), minutes: 0 };
+  }
+  
+  Object.entries(appData.records).forEach(([date, record]) => {
+    const key = date.substring(0, 7);
+    if (months[key]) {
+      BLOCKS.forEach(block => {
+        months[key].minutes += record[block.id]?.minutes || 0;
+      });
+    }
+  });
+  
+  const monthKeys = Object.keys(months).reverse();
+  const data = monthKeys.map(k => ({ label: months[k].label, hours: months[k].minutes / 60 }));
+  const maxHours = Math.max(...data.map(d => d.hours), 1);
+  
+  // SVG Chart
+  const chartWidth = 600;
+  const chartHeight = 200;
+  const barWidth = chartWidth / data.length * 0.6;
+  const gap = chartWidth / data.length * 0.4;
+  
+  let svg = `<svg viewBox="0 0 ${chartWidth} ${chartHeight}" class="w-full h-auto">`;
+  svg += `<defs><linearGradient id="barGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+    <stop offset="100%" style="stop-color:#1e40af;stop-opacity:1" />
+  </linearGradient></defs>`;
+  
+  data.forEach((d, i) => {
+    const x = i * (barWidth + gap) + gap / 2;
+    const barHeight = (d.hours / maxHours) * (chartHeight - 40);
+    const y = chartHeight - barHeight - 20;
+    
+    svg += `<rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" fill="url(#barGrad)" rx="4" class="chart-bar"/>`;
+    svg += `<text x="${x + barWidth/2}" y="${chartHeight - 5}" text-anchor="middle" fill="#94a3b8" font-size="12">${d.label.split(' ')[0]}</text>`;
+    svg += `<text x="${x + barWidth/2}" y="${y - 5}" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">${d.hours.toFixed(1)}</text>`;
+  });
+  
+  svg += '</svg>';
+  document.getElementById('monthlyChart').innerHTML = svg;
+  
+  // Table
+  const tableBody = document.getElementById('monthlyTable');
+  tableBody.innerHTML = data.map((d, i) => {
+    const prev = i > 0 ? data[i-1].hours : d.hours;
+    const change = d.hours - prev;
+    const changeStr = i === 0 ? '—' : (change >= 0 ? '+' : '') + change.toFixed(1) + ' ч';
+    const changeClass = change >= 0 ? 'text-green-400' : 'text-red-400';
+    
+    return `
+      <tr class="border-b border-slate-800">
+        <td class="py-3 px-4">${d.label}</td>
+        <td class="text-right py-3 px-4 font-semibold">${d.hours.toFixed(1)} ч</td>
+        <td class="text-right py-3 px-4 ${changeClass}">${changeStr}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function updateHistory() {
+  const tbody = document.getElementById('historyTable');
+  const tfoot = document.getElementById('historyFooter');
+  const dates = Object.keys(appData.records).sort().reverse();
+  
+  if (dates.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500">Нет записей</td></tr>';
+    tfoot.innerHTML = '';
+    return;
+  }
+  
+  let totalHoursAll = 0, totalStepsAll = 0, scoreSumAll = 0, scoreDaysAll = 0, practiceDaysAll = 0;
+  let totalHours30 = 0, totalSteps30 = 0, scoreSum30 = 0, scoreDays30 = 0, practiceDays30 = 0;
+  let weekHours = 0;
+  
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now);
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  
+  tbody.innerHTML = dates.map(date => {
+    const record = appData.records[date];
+    let totalMinutes = 0, totalSteps = 0, scoreSum = 0, scoreCount = 0;
+    
+    BLOCKS.forEach(block => {
+      const data = record[block.id] || {};
+      totalMinutes += data.minutes || 0;
+      totalSteps += data.steps || 0;
+      if (data.score > 0) {
+        scoreSum += data.score;
+        scoreCount++;
+      }
+    });
+    
+    const hours = totalMinutes / 60;
+    const avgScore = scoreCount > 0 ? (scoreSum / scoreCount) : 0;
+    const dateObj = new Date(date);
+    
+    // для итогов
+    if (hours > 0) {
+      totalHoursAll += hours;
+      totalStepsAll += totalSteps;
+      practiceDaysAll++;
+      if (scoreCount > 0) {
+        scoreSumAll += avgScore;
+        scoreDaysAll++;
+      }
+      
+      if (dateObj >= thirtyDaysAgo) {
+        totalHours30 += hours;
+        totalSteps30 += totalSteps;
+        practiceDays30++;
+        if (scoreCount > 0) {
+          scoreSum30 += avgScore;
+          scoreDays30++;
+        }
+      }
+      
+      if (dateObj >= sevenDaysAgo) {
+        weekHours += hours;
+      }
+    }
+    
+    return `
+      <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+        <td class="py-3 px-4">${new Date(date).toLocaleDateString('ru-RU')}</td>
+        <td class="text-right py-3 px-4">${hours.toFixed(1)} ч</td>
+        <td class="text-right py-3 px-4">${totalSteps}</td>
+        <td class="text-right py-3 px-4">${scoreCount > 0 ? avgScore.toFixed(1) : '—'}</td>
+        <td class="text-center py-3 px-4">
+          <button class="text-blue-400 hover:text-blue-300 text-sm" onclick="loadDate('${date}')">Загрузить</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  // Средние
+  const avgHoursAll = practiceDaysAll > 0 ? (totalHoursAll / practiceDaysAll) : 0;
+  const avgStepsAll = practiceDaysAll > 0 ? Math.round(totalStepsAll / practiceDaysAll) : 0;
+  const avgScoreAll = scoreDaysAll > 0 ? (scoreSumAll / scoreDaysAll) : 0;
+  
+  const avgHours30 = practiceDays30 > 0 ? (totalHours30 / practiceDays30) : 0;
+  const avgSteps30 = practiceDays30 > 0 ? Math.round(totalSteps30 / practiceDays30) : 0;
+  const avgScore30 = scoreDays30 > 0 ? (scoreSum30 / scoreDays30) : 0;
+  
+  // Цель в день
+  const totalGoal = Object.values(appData.goals).reduce((a,b) => a + b, 0);
+  const remaining = Math.max(0, totalGoal - totalHoursAll);
+  const weekAvgDaily = weekHours / 7;
+  const daysLeft = weekAvgDaily > 0 ? Math.ceil(remaining / weekAvgDaily) : 0;
+  const neededDaily = daysLeft > 0 ? (remaining / daysLeft) : 0;
+  
+  tfoot.innerHTML = `
+    <tr class="bg-slate-900/70 font-semibold">
+      <td class="py-3 px-4 text-slate-300">Среднее за всё время</td>
+      <td class="text-right py-3 px-4 text-blue-400">${avgHoursAll.toFixed(1)} ч</td>
+      <td class="text-right py-3 px-4 text-green-400">${avgStepsAll}</td>
+      <td class="text-right py-3 px-4 text-yellow-400">${scoreDaysAll > 0 ? avgScoreAll.toFixed(1) : '—'}</td>
+      <td></td>
+    </tr>
+    <tr class="bg-slate-900/50 font-semibold">
+      <td class="py-3 px-4 text-slate-400">Среднее за 30 дней</td>
+      <td class="text-right py-3 px-4 text-cyan-400">${avgHours30.toFixed(1)} ч</td>
+      <td class="text-right py-3 px-4 text-emerald-400">${avgSteps30}</td>
+      <td class="text-right py-3 px-4 text-amber-400">${scoreDays30 > 0 ? avgScore30.toFixed(1) : '—'}</td>
+      <td></td>
+    </tr>
+    <tr class="bg-slate-800/80 font-bold border-t border-slate-600">
+      <td class="py-3 px-4 text-orange-300">Цель в день (1100ч)</td>
+      <td class="text-right py-3 px-4 text-orange-400">${neededDaily.toFixed(1)} ч</td>
+      <td class="text-right py-3 px-4 text-slate-500">—</td>
+      <td class="text-right py-3 px-4 text-slate-500">—</td>
+      <td class="text-center py-3 px-4 text-xs text-slate-500">${daysLeft} дн.</td>
+    </tr>
+  `;
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+  el.classList.add('active');
+  document.getElementById('tab-' + tab).style.display = 'block';
+}
+
+function openSettings() {
+  const container = document.getElementById('goalsContainer');
+  container.innerHTML = BLOCKS.map(block => `
+    <div class="flex items-center gap-4">
+      <label class="flex-1 text-sm text-slate-300">${block.name}</label>
+      <input type="number" id="goal_${block.id}" class="input w-32" min="0" value="${appData.goals[block.id]}" 
+             onchange="updateGoalsTotal()">
+      <span class="text-sm text-slate-400 w-8">ч</span>
+    </div>
+  `).join('');
+  updateGoalsTotal();
+  document.getElementById('settingsModal').classList.add('active');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('active');
+}
+
+function updateGoalsTotal() {
+  const total = BLOCKS.reduce((sum, block) => {
+    return sum + (parseFloat(document.getElementById(`goal_${block.id}`).value) || 0);
+  }, 0);
+  document.getElementById('goalsTotal').textContent = total + ' ч';
+  document.getElementById('goalsTotal').className = total === 1100 ? 'font-bold text-green-400' : 'font-bold text-yellow-400';
+}
+
+function saveSettings() {
+  BLOCKS.forEach(block => {
+    appData.goals[block.id] = parseFloat(document.getElementById(`goal_${block.id}`).value) || 0;
+  });
+  saveData();
+  renderBlocks();
+  const last = localStorage.getItem('last_selected_block');
+  if (last) { document.getElementById('universal_select').value = last; switchUniversal(last); }
+  loadDate(appData.currentDate);
+  updateAllStats();
+  closeSettings();
+  showToast('Настройки сохранены', 'success');
+}
+
+function exportData() {
+  let csv = 'Дата,Блок,Минуты,Шаги,Оценка,Пункты\n';
+  Object.entries(appData.records).forEach(([date, record]) => {
+    BLOCKS.forEach(block => {
+      const data = record[block.id] || {};
+      csv += `${date},"${block.name}",${data.minutes || 0},${data.steps || 0},${data.score || 0},${data.items || 0}\n`;
+    });
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `samoprocessing_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Данные экспортированы', 'success');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const text = e.target.result;
+      const lines = text.split('\n').slice(1);
+      const newRecords = {};
+      
+      lines.forEach(line => {
+        if (!line.trim()) return;
+        const parts = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
+        if (!parts || parts.length < 6) return;
+        
+        const date = parts[0].replace(/"/g, '');
+        const blockName = parts[1].replace(/"/g, '');
+        const block = BLOCKS.find(b => b.name === blockName);
+        if (!block) return;
+        
+        if (!newRecords[date]) newRecords[date] = {};
+        newRecords[date][block.id] = {
+          minutes: parseFloat(parts[2]) || 0,
+          steps: parseInt(parts[3]) || 0,
+          score: parseFloat(parts[4]) || 0,
+          items: parseInt(parts[5]) || 0
+        };
+      });
+      
+      appData.records = newRecords;
+      saveData();
+      loadDate(appData.currentDate);
+      updateAllStats();
+      showToast('Данные импортированы', 'success');
+    } catch (err) {
+      showToast('Ошибка импорта файла', 'error');
+      console.error(err);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = message;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'fadeIn 0.3s ease reverse';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+init();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js');
+  });
+}
+</script>
+</body>
+</html>
